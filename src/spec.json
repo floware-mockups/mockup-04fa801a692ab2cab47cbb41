@@ -425,56 +425,65 @@
         "Atto collegato",
         "Ricevimento fattura",
         "Data liquidazione",
-        "Data pagamento"
+        "Data pagamento",
+        "Giorni al pagamento"
       ],
       "rows": [
         [
           "Det. 18/26",
           "2026-06-12",
           "—",
-          "—"
+          "2026-07-05",
+          "Giorni:"
         ],
         [
           "Det. 21/26",
           "2026-06-13",
           "—",
-          "—"
+          "2026-07-20",
+          "Giorni:"
         ],
         [
           "Det. 24/26",
           "—",
           "2026-06-14",
-          "—"
+          "—",
+          "Giorni:"
         ],
         [
           "Det. 27/26",
+          "2026-06-15",
           "—",
-          "—",
-          "—"
+          "2026-07-10",
+          "Giorni:"
         ],
         [
           "Det. 29/26",
           "2026-06-16",
           "—",
-          "—"
+          "2026-07-08",
+          "Giorni:"
         ],
         [
           "Det. 31/26",
           "—",
           "2026-06-17",
-          "—"
+          "—",
+          "Giorni:"
         ],
         [
           "Det. 34/26",
           "—",
           "—",
-          "—"
+          "—",
+          "Giorni:"
         ],
         [
           "Det. 36/26",
           "2026-06-19",
           "2026-07-12",
-          "2026-07-22"
+          "2026-07-22",
+          "Giorni:"
         ]
       ],
       "form": [
@@ -506,6 +515,87 @@
           }
         ]
       }
+    },
+    {
+      "id": "scadenze-finanziarie",
+      "title": "Scadenze finanziarie",
+      "description": "Monitora scadenze di pagamento e verifica le pratiche finanziarie.",
+      "metrics": [
+        {
+          "label": "Pratiche di esempio",
+          "value": "6"
+        },
+        {
+          "label": "Da liquidare",
+          "value": "3"
+        },
+        {
+          "label": "In liquidazione",
+          "value": "2"
+        },
+        {
+          "label": "Pagate",
+          "value": "1"
+        }
+      ],
+      "columns": [
+        "Atto",
+        "Fornitore",
+        "Importo",
+        "Scadenza",
+        "Stato"
+      ],
+      "rows": [
+        [
+          "Det. 42/26",
+          "Lumo Forniture",
+          "€ 1.740",
+          "24/06/2026",
+          "Da liquidare"
+        ],
+        [
+          "Det. 43/26",
+          "Vela Servizi",
+          "€ 2.360",
+          "26/06/2026",
+          "In liquidazione"
+        ],
+        [
+          "Det. 44/26",
+          "Nubi Energia",
+          "€ 920",
+          "28/06/2026",
+          "Pagata"
+        ],
+        [
+          "Det. 45/26",
+          "Riva Cancelleria",
+          "€ 680",
+          "30/06/2026",
+          "Da liquidare"
+        ],
+        [
+          "Det. 46/26",
+          "Timo Manutenzioni",
+          "€ 3.150",
+          "03/07/2026",
+          "In liquidazione"
+        ],
+        [
+          "Det. 47/26",
+          "Lume Trasporti",
+          "€ 1.120",
+          "06/07/2026",
+          "Da liquidare"
+        ]
+      ],
+      "form": [
+        "Atto",
+        "Fornitore",
+        "Importo",
+        "Scadenza",
+        "Stato"
+      ]
     }
   ],
   "layout": "cruscotto",
@@ -520,6 +610,30 @@
       "description": "Confronto prioritario di importi e beneficiari, documenti mancanti e termini dalla ricezione della fattura.",
       "role": "section",
       "pageId": "documenti-contabili",
+      "position": "top"
+    },
+    {
+      "name": "CollegamentoFattura",
+      "title": "Fattura collegata all’atto",
+      "description": "Collega l’atto alle sole fatture presenti nei documenti contabili e segnala gli abbinamenti mancanti o multipli.",
+      "role": "cell",
+      "pageId": "date-procedimento",
+      "column": "Atto collegato"
+    },
+    {
+      "name": "GiorniPagamento",
+      "title": "Giorni tra ricevimento e pagamento",
+      "description": "Calcolo dinamico in giorni di calendario con controllo delle date e dell’univocità del collegamento.",
+      "role": "cell",
+      "pageId": "date-procedimento",
+      "column": "Giorni al pagamento"
+    },
+    {
+      "name": "CruscottoPuntualita",
+      "title": "Puntualità dei pagamenti e simulazione",
+      "description": "Distribuzione delle fatture, indicatore sui pagamenti verificabili e simulazione proporzionale della quota del 30%.",
+      "role": "section",
+      "pageId": "date-procedimento",
       "position": "top"
     }
   ]
