@@ -236,6 +236,26 @@
           "19/06/2026",
           "Pagata",
           "Coerente"
+        ],
+        [
+          "L-083",
+          "Atto di liquidazione",
+          "Nubi Energia",
+          "€ 980",
+          "Det. 36/26",
+          "12/07/2026",
+          "Redatto",
+          "Da verificare"
+        ],
+        [
+          "M-063",
+          "Mandato",
+          "Nubi Energia",
+          "€ 990",
+          "Det. 36/26",
+          "22/07/2026",
+          "Pagato",
+          "Da verificare"
         ]
       ],
       "form": [
@@ -247,7 +267,33 @@
         "Data",
         "Stato",
         "Esito controllo"
-      ]
+      ],
+      "behavior": {
+        "v": 1,
+        "rowRules": [
+          {
+            "column": 7,
+            "when": "contains",
+            "value": "Mancante",
+            "tone": "warning",
+            "label": "Documentazione incompleta"
+          },
+          {
+            "column": 7,
+            "when": "contains",
+            "value": "Fuori termine",
+            "tone": "warning",
+            "label": "Fuori termine"
+          },
+          {
+            "column": 7,
+            "when": "contains",
+            "value": "Discrepanze",
+            "tone": "danger",
+            "label": "Discrepanze"
+          }
+        ]
+      }
     },
     {
       "id": "entrate-e-partite",
@@ -369,11 +415,112 @@
         "Stato",
         "Controllo"
       ]
+    },
+    {
+      "id": "date-procedimento",
+      "title": "Date del procedimento",
+      "description": "Date distinte per atto collegato. Il pagamento indica l'effettiva esecuzione, non l'emissione del mandato. Dati dimostrativi.",
+      "metrics": [],
+      "columns": [
+        "Atto collegato",
+        "Ricevimento fattura",
+        "Data liquidazione",
+        "Data pagamento"
+      ],
+      "rows": [
+        [
+          "Det. 18/26",
+          "2026-06-12",
+          "—",
+          "—"
+        ],
+        [
+          "Det. 21/26",
+          "2026-06-13",
+          "—",
+          "—"
+        ],
+        [
+          "Det. 24/26",
+          "—",
+          "2026-06-14",
+          "—"
+        ],
+        [
+          "Det. 27/26",
+          "—",
+          "—",
+          "—"
+        ],
+        [
+          "Det. 29/26",
+          "2026-06-16",
+          "—",
+          "—"
+        ],
+        [
+          "Det. 31/26",
+          "—",
+          "2026-06-17",
+          "—"
+        ],
+        [
+          "Det. 34/26",
+          "—",
+          "—",
+          "—"
+        ],
+        [
+          "Det. 36/26",
+          "2026-06-19",
+          "2026-07-12",
+          "2026-07-22"
+        ]
+      ],
+      "form": [
+        "Atto collegato",
+        "Ricevimento fattura",
+        "Data liquidazione",
+        "Data pagamento"
+      ],
+      "behavior": {
+        "v": 1,
+        "fields": [
+          {
+            "column": 1,
+            "validation": {
+              "kind": "date"
+            }
+          },
+          {
+            "column": 2,
+            "validation": {
+              "kind": "date"
+            }
+          },
+          {
+            "column": 3,
+            "validation": {
+              "kind": "date"
+            }
+          }
+        ]
+      }
     }
   ],
   "layout": "cruscotto",
   "theme": {
     "palette": "ardesia",
     "fonts": "istituzionale"
-  }
+  },
+  "custom": [
+    {
+      "name": "ControlloCatenaContabile",
+      "title": "Controllo operativo per atto",
+      "description": "Confronto prioritario di importi e beneficiari, documenti mancanti e termini dalla ricezione della fattura.",
+      "role": "section",
+      "pageId": "documenti-contabili",
+      "position": "top"
+    }
+  ]
 }
