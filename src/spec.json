@@ -1,0 +1,379 @@
+{
+  "title": "Controllo degli equilibri finanziari",
+  "description": "Quadro di controllo per verificare impegni, fatture, liquidazioni, mandati ed entrate. Evidenzia scadenze e incongruenze con dati di esempio inventati.",
+  "accent": "indigo",
+  "pages": [
+    {
+      "id": "controlli",
+      "title": "Controlli finanziari",
+      "description": "Controlla gli importi del mese e individua le pratiche da verificare.",
+      "metrics": [
+        {
+          "label": "Impegni del mese",
+          "value": "€ 42.850"
+        },
+        {
+          "label": "Fatture da liquidare",
+          "value": "8"
+        },
+        {
+          "label": "Pagato nel mese",
+          "value": "€ 31.420"
+        },
+        {
+          "label": "Fatture in scadenza",
+          "value": "5"
+        }
+      ],
+      "columns": [
+        "Atto",
+        "Tipo",
+        "Fornitore",
+        "Importo",
+        "Capitolo",
+        "Scadenza",
+        "Stato",
+        "Controllo"
+      ],
+      "rows": [
+        [
+          "Det. 18/26",
+          "Impegno",
+          "Lumo Forniture",
+          "€ 2.480",
+          "01.03.02",
+          "18/06/2026",
+          "Da liquidare",
+          "Da verificare"
+        ],
+        [
+          "Det. 21/26",
+          "Impegno",
+          "Vela Servizi",
+          "€ 1.950",
+          "01.02.04",
+          "20/06/2026",
+          "Da liquidare",
+          "Importo non allineato"
+        ],
+        [
+          "Det. 24/26",
+          "Impegno",
+          "Nubi Energia",
+          "€ 3.620",
+          "01.03.01",
+          "21/06/2026",
+          "In liquidazione",
+          "In attesa di atto"
+        ],
+        [
+          "Det. 27/26",
+          "Impegno",
+          "Riva Cancelleria",
+          "€ 840",
+          "01.03.02",
+          "22/06/2026",
+          "Pagata",
+          "Coerente"
+        ],
+        [
+          "Det. 29/26",
+          "Impegno",
+          "Timo Manutenzioni",
+          "€ 4.175",
+          "01.03.05",
+          "24/06/2026",
+          "Da liquidare",
+          "Beneficiario da verificare"
+        ],
+        [
+          "Det. 31/26",
+          "Impegno",
+          "Lume Trasporti",
+          "€ 1.260",
+          "01.02.02",
+          "26/06/2026",
+          "In liquidazione",
+          "Coerente"
+        ],
+        [
+          "Det. 34/26",
+          "Impegno",
+          "Vela Servizi",
+          "€ 2.180",
+          "01.03.02",
+          "28/06/2026",
+          "Da liquidare",
+          "Mandato non trovato"
+        ],
+        [
+          "Det. 36/26",
+          "Impegno",
+          "Nubi Energia",
+          "€ 980",
+          "01.03.01",
+          "30/06/2026",
+          "Pagata",
+          "Coerente"
+        ]
+      ],
+      "form": [
+        "Atto",
+        "Tipo",
+        "Fornitore",
+        "Importo",
+        "Capitolo",
+        "Scadenza",
+        "Stato",
+        "Controllo"
+      ]
+    },
+    {
+      "id": "documenti-contabili",
+      "title": "Documenti contabili",
+      "description": "Incrocia fatture, atti di liquidazione e mandati per trovare differenze prima del pagamento.",
+      "metrics": [
+        {
+          "label": "Fatture da controllare",
+          "value": "6"
+        },
+        {
+          "label": "Liquidazioni in attesa",
+          "value": "4"
+        },
+        {
+          "label": "Mandati da verificare",
+          "value": "3"
+        }
+      ],
+      "columns": [
+        "Documento",
+        "Tipo",
+        "Fornitore",
+        "Importo",
+        "Atto collegato",
+        "Data",
+        "Stato",
+        "Esito controllo"
+      ],
+      "rows": [
+        [
+          "F-126",
+          "Fattura",
+          "Lumo Forniture",
+          "€ 2.480",
+          "Det. 18/26",
+          "12/06/2026",
+          "Ricevuta",
+          "Da verificare"
+        ],
+        [
+          "F-131",
+          "Fattura",
+          "Vela Servizi",
+          "€ 1.950",
+          "Det. 21/26",
+          "13/06/2026",
+          "Ricevuta",
+          "Importo diverso dall'impegno"
+        ],
+        [
+          "L-074",
+          "Atto di liquidazione",
+          "Nubi Energia",
+          "€ 3.620",
+          "Det. 24/26",
+          "14/06/2026",
+          "In lavorazione",
+          "Fattura da collegare"
+        ],
+        [
+          "M-052",
+          "Mandato",
+          "Riva Cancelleria",
+          "€ 840",
+          "Det. 27/26",
+          "15/06/2026",
+          "Emesso",
+          "Coerente con fattura"
+        ],
+        [
+          "F-139",
+          "Fattura",
+          "Timo Manutenzioni",
+          "€ 4.175",
+          "Det. 29/26",
+          "16/06/2026",
+          "Ricevuta",
+          "Beneficiario non allineato"
+        ],
+        [
+          "L-079",
+          "Atto di liquidazione",
+          "Lume Trasporti",
+          "€ 1.260",
+          "Det. 31/26",
+          "17/06/2026",
+          "In lavorazione",
+          "In attesa del mandato"
+        ],
+        [
+          "M-058",
+          "Mandato",
+          "Vela Servizi",
+          "€ 2.180",
+          "Det. 34/26",
+          "18/06/2026",
+          "Emesso",
+          "Atto di liquidazione assente"
+        ],
+        [
+          "F-143",
+          "Fattura",
+          "Nubi Energia",
+          "€ 980",
+          "Det. 36/26",
+          "19/06/2026",
+          "Pagata",
+          "Coerente"
+        ]
+      ],
+      "form": [
+        "Documento",
+        "Tipo",
+        "Fornitore",
+        "Importo",
+        "Atto collegato",
+        "Data",
+        "Stato",
+        "Esito controllo"
+      ]
+    },
+    {
+      "id": "entrate-e-partite",
+      "title": "Entrate e partite di giro",
+      "description": "Verifica accertamenti, incassi, reversali e adempimenti fiscali collegati.",
+      "metrics": [
+        {
+          "label": "Accertamenti aperti",
+          "value": "7"
+        },
+        {
+          "label": "Incassi da abbinare",
+          "value": "4"
+        },
+        {
+          "label": "Partite di giro da controllare",
+          "value": "3"
+        }
+      ],
+      "columns": [
+        "Riferimento",
+        "Tipo",
+        "Soggetto",
+        "Importo",
+        "Capitolo",
+        "Data",
+        "Stato",
+        "Controllo"
+      ],
+      "rows": [
+        [
+          "Acc. 41/26",
+          "Accertamento",
+          "Lumo Reti",
+          "€ 5.200",
+          "03.01.01",
+          "10/06/2026",
+          "Aperto",
+          "Incasso da abbinare"
+        ],
+        [
+          "Rev. 22/26",
+          "Reversale",
+          "Vela Laboratori",
+          "€ 1.430",
+          "09.01.06",
+          "11/06/2026",
+          "Incassata",
+          "Coerente"
+        ],
+        [
+          "Acc. 46/26",
+          "Accertamento",
+          "Nubi Spazi",
+          "€ 2.760",
+          "03.02.01",
+          "12/06/2026",
+          "Aperto",
+          "Estratto conto da verificare"
+        ],
+        [
+          "PG 08/26",
+          "Partita di giro",
+          "Riva Servizi",
+          "€ 640",
+          "09.01.99",
+          "13/06/2026",
+          "In corso",
+          "Contropartita assente"
+        ],
+        [
+          "Rev. 25/26",
+          "Reversale",
+          "Timo Energia",
+          "€ 890",
+          "03.01.01",
+          "14/06/2026",
+          "Incassata",
+          "Importo da controllare"
+        ],
+        [
+          "Acc. 52/26",
+          "Accertamento",
+          "Lume Cultura",
+          "€ 3.100",
+          "03.02.02",
+          "15/06/2026",
+          "Aperto",
+          "In attesa dell'incasso"
+        ],
+        [
+          "PG 11/26",
+          "Partita di giro",
+          "Vela Reti",
+          "€ 1.250",
+          "09.01.99",
+          "16/06/2026",
+          "In corso",
+          "Coerente"
+        ],
+        [
+          "FIS 06/26",
+          "Adempimento fiscale",
+          "Nubi Forniture",
+          "€ 420",
+          "01.03.02",
+          "17/06/2026",
+          "Da versare",
+          "Scadenza da verificare"
+        ]
+      ],
+      "form": [
+        "Riferimento",
+        "Tipo",
+        "Soggetto",
+        "Importo",
+        "Capitolo",
+        "Data",
+        "Stato",
+        "Controllo"
+      ]
+    }
+  ],
+  "layout": "cruscotto",
+  "theme": {
+    "palette": "ardesia",
+    "fonts": "istituzionale"
+  }
+}
