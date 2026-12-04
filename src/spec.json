@@ -605,14 +605,6 @@
   },
   "custom": [
     {
-      "name": "ControlloCatenaContabile",
-      "title": "Controllo operativo per atto",
-      "description": "Confronto prioritario di importi e beneficiari, documenti mancanti e termini dalla ricezione della fattura.",
-      "role": "section",
-      "pageId": "documenti-contabili",
-      "position": "top"
-    },
-    {
       "name": "CollegamentoFattura",
       "title": "Fattura collegata all’atto",
       "description": "Collega l’atto alle sole fatture presenti nei documenti contabili e segnala gli abbinamenti mancanti o multipli.",
@@ -630,10 +622,18 @@
     },
     {
       "name": "CruscottoPuntualita",
-      "title": "Puntualità dei pagamenti e simulazione",
-      "description": "Distribuzione delle fatture, indicatore sui pagamenti verificabili e simulazione proporzionale della quota del 30%.",
+      "title": "Puntualità dei pagamenti",
+      "description": "Tre indicatori sulle pratiche collegate, con giorni effettivi e motivi di non verificabilità.",
       "role": "section",
       "pageId": "date-procedimento",
+      "position": "top"
+    },
+    {
+      "name": "ControlloCatenaContabile",
+      "title": "Esito della catena contabile",
+      "description": "Riepilogo per atto con controlli reali su importi, beneficiari e presenza dei cinque passaggi.",
+      "role": "section",
+      "pageId": "documenti-contabili",
       "position": "top"
     }
   ]

@@ -2,89 +2,56 @@
 import { customTicker, customTimers } from "../customGuard.ts";
 const __mk = customTicker("ControlloCatenaContabile");
 const { setTimeout, setInterval, clearTimeout, clearInterval } = customTimers("ControlloCatenaContabile");
-import { Button, Card, Badge, useTable, usePrototype } from "../floware";
+import { useState } from "react";
+import { Button, Card, Badge, Dialog, useTable, usePrototype } from "../floware";
 
-function giorno(testo) {__mk();
-  const s = String(testo || "").trim();
-  if (!s) return null;
-  const p = s.includes("/") ? s.split("/").reverse() : s.split("-");
-  if (p.length !== 3) return null;
-  const a = Number(p[0]); const m = Number(p[1]); const g = Number(p[2]);
-  const d = new Date(Date.UTC(a, m - 1, g));
-  if (!a || d.getUTCFullYear() !== a || d.getUTCMonth() !== m - 1 || d.getUTCDate() !== g) return null;
-  return d.getTime() / 86400000;
-}
 function importo(testo) {__mk();
   const s = String(testo || "").replaceAll("€", "").split(".").join("").replace(",", ".").trim();
-  return s && isFinite(Number(s)) ? Math.round(Number(s) * 100) : null;
-}
-function termine(ricezione, evento, limite, presente) {__mk();
-  const r = giorno(ricezione); const e = giorno(evento);
-  if (r === null) return "Non verificabile: ricevimento assente o non valido";
-  if (evento && e === null) return "Non verificabile: data evento non valida";
-  if (e !== null && e < r) return "Discrepanze: evento precedente al ricevimento";
-  const oggi = new Date();
-  const t = Date.UTC(oggi.getFullYear(), oggi.getMonth(), oggi.getDate()) / 86400000;
-  if (r > t && e === null) return "Non verificabile: ricevimento futuro";
-  const giorni = (e === null ? t : e) - r;
-  const delta = giorni - limite;
-  const esito = delta > 0 ? "Fuori termine: " + delta + " giorni di ritardo" : e === null ? "In attesa: " + (-delta) + " giorni residui" : "Nei termini: " + (-delta) + " giorni di margine";
-  return esito + (e === null ? "; data evento mancante" : "; " + giorni + " giorni dal ricevimento") + (!presente ? "; documento mancante" : "");
+  return s && isFinite(Number(s)) ? Math.round(Number(s)*100) : null;
 }
 export default function ControlloCatenaContabile(props) {__mk();
-  const docs = useTable("documenti-contabili");
-  const impegni = useTable("controlli");
-  const date = useTable("date-procedimento");
-  const { openDetail, navigate, notify } = usePrototype();
-  if (!docs || !impegni || !date) return <p>Dati del controllo non disponibili.</p>;
-  const da = docs.column("Atto collegato"); const dt = docs.column("Tipo");
-  const df = docs.column("Fornitore"); const di = docs.column("Importo"); const dn = docs.column("Documento");
-  const ia = impegni.column("Atto"); const it = impegni.column("Tipo");
-  const iff = impegni.column("Fornitore"); const ii = impegni.column("Importo");
-  const ra = date.column("Atto collegato"); const rr = date.column("Ricevimento fattura");
-  const rl = date.column("Data liquidazione"); const rp = date.column("Data pagamento");
-  if ([da,dt,df,di,dn,ia,it,iff,ii,ra,rr,rl,rp].some((i) => (__mk(), i < 0))) return <p>Mancano colonne necessarie al controllo.</p>;
-  const riferimenti = [...new Set(docs.rows.map((r) => (__mk(), r[da])))];
-  const risultati = riferimenti.map((atto) => {__mk();
-    const documenti = docs.rows.map((r, index) => ((__mk(), {r,index}))).filter((x) => (__mk(), x.r[da] === atto));
+  const docs = useTable("documenti-contabili"); const impegni = useTable("controlli");
+  const { openDetail, navigate } = usePrototype();
+  const [selezione,setSelezione] = useState("");
+  if (!docs || !impegni) return <p>Dati collegati non disponibili.</p>;
+  const da = docs.column("Atto collegato"); const dt = docs.column("Tipo"); const df = docs.column("Fornitore"); const di = docs.column("Importo"); const dn = docs.column("Documento");
+  const ia = impegni.column("Atto"); const it = impegni.column("Tipo"); const iff = impegni.column("Fornitore"); const ii = impegni.column("Importo");
+  if ([da,dt,df,di,dn,ia,it,iff,ii].some((i) => (__mk(), i < 0))) return <p>Mancano colonne necessarie al confronto.</p>;
+  const atti = [...new Set([...impegni.rows.map((r) => (__mk(), r[ia])), ...docs.rows.map((r) => (__mk(), r[da]))])].filter((x) => (__mk(), x.trim()));
+  const risultati = atti.map((atto) => {__mk();
     const basi = impegni.rows.map((r,index) => ((__mk(), {r,index}))).filter((x) => (__mk(), x.r[ia] === atto && x.r[it] === "Impegno"));
-    const problemi = [];
-    if (!atto) problemi.push("Mancante: riferimento dell'atto");
-    if (basi.length !== 1) problemi.push(basi.length ? "Discrepanze: più impegni per riferimento" : "Mancante: determina di impegno");
+    const elenco = docs.rows.map((r,index) => ((__mk(), {r,index}))).filter((x) => (__mk(), x.r[da] === atto));
+    const mancanti = []; const anomalie = []; const passi = [];
+    if (!basi.length) mancanti.push("Impegno assente");
+    if (basi.length > 1) anomalie.push("Più impegni: collegamento ambiguo");
     const base = basi.length === 1 ? basi[0].r : null;
-    if (base && (!base[iff].trim() || importo(base[ii]) === null)) problemi.push("Discrepanze: dati dell'impegno incompleti");
-    for (const tipo of ["Fattura", "Atto di liquidazione", "Mandato"]) {__mk();
-      const elenco = documenti.filter((x) => (__mk(), x.r[dt] === tipo));
-      if (!elenco.length) problemi.push("Mancante: " + tipo);
-      if (elenco.length > 1) problemi.push("Discrepanze: più documenti di tipo " + tipo + ", abbinamento da verificare");
-      for (const x of elenco) {__mk();
-        if (base) {
-          const n = x.r[df].trim().toLocaleLowerCase();
-          if (!n || n !== base[iff].trim().toLocaleLowerCase()) problemi.push("Discrepanze: beneficiario/creditore di " + x.r[dn]);
-          if (importo(x.r[di]) === null || importo(x.r[di]) !== importo(base[ii])) problemi.push("Discrepanze: importo di " + x.r[dn]);
-        }
-      }
+    const valori = []; const beneficiari = [];
+    if (base) {
+      const n = importo(base[ii]); const b = base[iff].trim().toLocaleLowerCase();
+      if (n === null) mancanti.push("Importo dell'impegno non valido"); else valori.push(n);
+      if (!b) mancanti.push("Beneficiario dell'impegno assente"); else beneficiari.push(b);
     }
-    const dr = date.rows.filter((r) => (__mk(), r[ra] === atto));
-    const univoco = dr.length === 1;
-    const dati = univoco ? dr[0] : null;
-    const liq = documenti.filter((x) => (__mk(), x.r[dt] === "Atto di liquidazione")).length === 1;
-    const fat = documenti.filter((x) => (__mk(), x.r[dt] === "Fattura")).length === 1;
-    const man = documenti.filter((x) => (__mk(), x.r[dt] === "Mandato")).length === 1;
-    const ricezione = dati && fat ? dati[rr] : "";
-    const l = univoco ? termine(ricezione, dati[rl], 20, liq) : "Non verificabile: date assenti o duplicate";
-    const p = univoco ? termine(ricezione, dati[rp], 30, man) : "Non verificabile: date assenti o duplicate";
-    const confronto = problemi.length ? problemi.join("; ") : "Importi e beneficiari coerenti";
-    return {atto, documenti, basi, confronto, l, p, esito: confronto + " | Liquidazione: " + l + " | Pagamento: " + p};
+    passi.push("Impegno: " + (basi.length === 1 ? "presente" : basi.length ? "multiplo" : "assente"));
+    for (const tipo of ["Fattura","Atto di liquidazione","Mandato","Pagamento"]) {__mk();
+      const righe = elenco.filter((x) => (__mk(), x.r[dt] === tipo));
+      passi.push(tipo + ": " + (righe.length === 1 ? "presente" : righe.length ? "multiplo" : "assente"));
+      if (!righe.length) mancanti.push(tipo + " assente");
+      if (righe.length > 1) anomalie.push(tipo + ": abbinamento multiplo da verificare");
+    }
+    for (const x of elenco) {__mk();
+      if (!["Fattura","Atto di liquidazione","Mandato","Pagamento"].includes(x.r[dt])) { mancanti.push("Tipo documento non riconosciuto: " + x.r[dn]); continue; }
+      const nome = x.r[dn] || "Documento senza identificativo";
+      if (!x.r[dn].trim()) mancanti.push("Identificativo documento assente");
+      const n = importo(x.r[di]); const b = x.r[df].trim().toLocaleLowerCase();
+      if (n === null) mancanti.push(nome + ": importo assente o non valido"); else valori.push(n);
+      if (!b) mancanti.push(nome + ": beneficiario assente"); else beneficiari.push(b);
+    }
+    if (new Set(valori).size > 1) anomalie.push("Importi non coerenti tra i passaggi disponibili");
+    if (new Set(beneficiari).size > 1) anomalie.push("Beneficiari non coerenti tra i passaggi disponibili");
+    const esito = anomalie.length ? "Anomalie" : mancanti.length ? "Incompleta" : "Coerente";
+    return {atto,basi,elenco,mancanti,anomalie,passi,esito};
   });
-  const registra = () => {__mk();
-    const de = docs.column("Esito controllo"); const ic = impegni.column("Controllo");
-    if (de < 0 || ic < 0) { notify("Mancano le colonne degli esiti."); return; }
-    for (const x of risultati) {__mk();
-      for (const d of x.documenti) {__mk();docs.setCell(d.index, de, x.esito);}
-      for (const b of x.basi) {__mk();impegni.setCell(b.index, ic, x.esito);}
-    }
-    notify("Esiti aggiornati in memoria nelle due pagine.");
-  };
-  return <Card title="Controllo operativo per atto"><div className="grid gap-4"><p>Prima si confrontano importi e beneficiari con l'impegno, poi i termini in giorni di calendario dalla ricezione. Nessuna compensazione tra documenti multipli. La data del mandato non equivale al pagamento.</p><div className="flex flex-wrap gap-2"><Button onClick={registra}>Registra esiti nelle due pagine</Button><Button variant="secondary" onClick={() => (__mk(), navigate("date-procedimento"))}>Modifica le tre date</Button></div>{risultati.map((x) => (__mk(), <div key={x.atto} className="grid gap-2 border-t border-(--mk-divider) pt-3"><strong>{x.atto || "Riferimento assente"}</strong><Badge tone={x.confronto.includes("Discrepanze") ? "danger" : "neutral"}>{x.confronto}</Badge><p>Liquidazione, 20 giorni: {x.l}</p><p>Pagamento, 30 giorni: {x.p}</p><div className="flex flex-wrap gap-2">{x.basi.map((b) => (__mk(), <Button key={b.index} variant="link" onClick={() => (__mk(), openDetail("controlli", b.index))}>Apri impegno</Button>))}{x.documenti.map((d) => (__mk(), <Button key={d.index} variant="link" onClick={() => (__mk(), openDetail("documenti-contabili", d.index))}>{d.r[dn]}</Button>))}</div></div>))}</div></Card>;
+  const corrente = risultati.find((x) => (__mk(), x.atto === selezione));
+  const orfani = docs.rows.filter((x) => (__mk(), !x[da].trim())).length;
+  return <Card title="Catena contabile: controllo per atto"><div className="grid gap-3"><div className="grid gap-3 sm:grid-cols-3">{[{nome:"Coerente",colore:"var(--mk-c-green)",sfondo:"var(--mk-c-green-soft)"},{nome:"Anomalie",colore:"var(--mk-c-red)",sfondo:"var(--mk-c-red-soft)"},{nome:"Incompleta",colore:"var(--mk-c-orange)",sfondo:"var(--mk-c-orange-soft)"}].map((g) => (__mk(), <div key={g.nome} className="rounded-lg p-4" style={{color:g.colore,backgroundColor:g.sfondo}}><p className="text-3xl font-bold">{risultati.filter((x) => (__mk(), x.esito === g.nome)).length}</p><strong>{g.nome}</strong></div>))}</div><p className="text-sm text-(--mk-muted)">Incrocio tramite Atto collegato: impegno → fattura → liquidazione → mandato → pagamento. Una catena è coerente solo con tutti i passaggi univoci e importi e beneficiari allineati. Le anomalie hanno priorità nel conteggio, anche con documenti mancanti. Nessun esito deriva dalle vecchie etichette della tabella.</p>{orfani > 0 && <p className="text-(--mk-danger)">{orfani} documenti senza collegamento ad un atto.</p>}<div className="flex flex-wrap gap-2">{risultati.map((x) => (__mk(), <div key={x.atto} className="rounded border border-(--mk-border) p-2"><Button variant="link" onClick={() => (__mk(), setSelezione(x.atto))}>{x.atto}</Button><Badge tone={x.esito === "Anomalie" ? "danger" : x.esito === "Coerente" ? "primary" : "neutral"}>{x.esito}{x.esito === "Anomalie" && x.mancanti.length ? " · incompleta" : ""}</Badge></div>))}</div><p className="text-sm text-(--mk-muted)">Confronto dimostrativo uno a uno: rate, pagamenti parziali e ripartizioni richiedono una riconciliazione dedicata. La sola data di pagamento non sostituisce il documento di pagamento.</p><Button variant="secondary" onClick={() => (__mk(), navigate("date-procedimento"))}>Apri puntualità dei pagamenti</Button>{corrente && <Dialog title={corrente.atto + " · " + corrente.esito} onClose={() => (__mk(), setSelezione(""))} footer={<Button onClick={() => (__mk(), setSelezione(""))}>Chiudi</Button>}><div className="grid gap-3"><p>{corrente.passi.join(" · ")}</p>{corrente.anomalie.map((s,i) => (__mk(), <p key={i} className="text-(--mk-danger)">{s}</p>))}{corrente.mancanti.length > 0 && <div><strong>Dati e documenti mancanti</strong>{corrente.mancanti.map((s,i) => (__mk(), <p key={i}>{s}</p>))}</div>}{corrente.basi.map((x) => (__mk(), <Button key={x.index} variant="link" onClick={() => (__mk(), openDetail("controlli",x.index))}>Impegno · {x.r[iff]} · {x.r[ii]}</Button>))}{corrente.elenco.map((x) => (__mk(), <Button key={x.index} variant="link" onClick={() => (__mk(), openDetail("documenti-contabili",x.index))}>{x.r[dn]} · {x.r[df]} · {x.r[di]}</Button>))}</div></Dialog>}</div></Card>;
 }

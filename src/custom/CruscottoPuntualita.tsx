@@ -3,7 +3,7 @@ import { customTicker, customTimers } from "../customGuard.ts";
 const __mk = customTicker("CruscottoPuntualita");
 const { setTimeout, setInterval, clearTimeout, clearInterval } = customTimers("CruscottoPuntualita");
 import { useState } from "react";
-import { Card, Field, Badge, TextInput, useTable } from "../floware";
+import { Card, Button, Dialog, useTable, usePrototype } from "../floware";
 
 function giorno(testo) {__mk();
   const s = String(testo || "").trim();
@@ -14,43 +14,41 @@ function giorno(testo) {__mk();
   if (!a || d.getUTCFullYear() !== a || d.getUTCMonth() !== m-1 || d.getUTCDate() !== g) return null;
   return d.getTime()/86400000;
 }
-function vuota(testo) {__mk();
-  const s = String(testo || "").trim();
-  return !s || s === "—" || s === "-";
-}
-export default function CruscottoPuntualita({pageId}) {__mk();
-  const date = useTable(pageId);
+export default function CruscottoPuntualita(props) {__mk();
+  const date = useTable("date-procedimento");
   const docs = useTable("documenti-contabili");
-  const [base,setBase] = useState("1000");
-  if (!date || !docs) return <p>Dati non disponibili.</p>;
+  const impegni = useTable("controlli");
+  const { openDetail, navigate } = usePrototype();
+  const [gruppo,setGruppo] = useState("");
+  if (!date || !docs || !impegni) return <p>Dati collegati non disponibili.</p>;
   const a = date.column("Atto collegato"); const r = date.column("Ricevimento fattura"); const p = date.column("Data pagamento");
-  const da = docs.column("Atto collegato"); const dt = docs.column("Tipo");
-  if ([a,r,p,da,dt].some((i) => (__mk(), i < 0))) return <p>Mancano le colonne per il calcolo.</p>;
-  const fatture = docs.rows.filter((x) => (__mk(), x[dt] === "Fattura"));
-  const esiti = fatture.map((f) => {__mk();
-    const atto = f[da];
-    const collegate = date.rows.filter((x) => (__mk(), atto && x[a] === atto));
-    const omonime = fatture.filter((x) => (__mk(), x[da] === atto));
-    if (collegate.length !== 1 || omonime.length !== 1) return "Non verificabili";
-    const row = collegate[0];
-    if (vuota(row[p])) return "Non ancora pagate";
-    const inizio = giorno(row[r]); const fine = giorno(row[p]);
-    if (inizio === null || fine === null || fine < inizio) return "Non verificabili";
-    return fine-inizio <= 30 ? "Entro 30 giorni" : "Oltre 30 giorni";
+  const da = docs.column("Atto collegato"); const dt = docs.column("Tipo"); const ia = impegni.column("Atto");
+  if ([a,r,p,da,dt,ia].some((i) => (__mk(), i < 0))) return <p>Mancano colonne necessarie al calcolo.</p>;
+  const atti = [...new Set([...impegni.rows.map((x) => (__mk(), x[ia])), ...date.rows.map((x) => (__mk(), x[a])), ...docs.rows.map((x) => (__mk(), x[da]))])].filter((x) => (__mk(), x.trim()));
+  const risultati = atti.map((atto) => {__mk();
+    const righe = date.rows.filter((x) => (__mk(), x[a] === atto));
+    const fatture = docs.rows.filter((x) => (__mk(), x[da] === atto && x[dt] === "Fattura"));
+    let motivo = ""; let giorni = null;
+    if (fatture.length !== 1) motivo = fatture.length ? "Più fatture: abbinamento da precisare" : "Fattura mancante";
+    else if (righe.length !== 1) motivo = "Date assenti o collegamento multiplo";
+    else {
+      const inizio = giorno(righe[0][r]); const fine = giorno(righe[0][p]);
+      if (inizio === null) motivo = "Ricevimento assente o non valido";
+      else if (fine === null) motivo = "Pagamento effettivo assente o non valido";
+      else if (fine < inizio) motivo = "Pagamento precedente al ricevimento";
+      else giorni = fine-inizio;
+    }
+    const esito = giorni === null ? "Non verificabili" : giorni <= 30 ? "Entro 30 giorni" : "Oltre 30 giorni";
+    return {atto, esito, motivo, giorni, indice:date.rows.findIndex((x) => (__mk(), x[a] === atto))};
   });
   const gruppi = [
-    {nome:"Entro 30 giorni",colore:"var(--mk-c-green)"},
-    {nome:"Oltre 30 giorni",colore:"var(--mk-c-red)"},
-    {nome:"Non ancora pagate",colore:"var(--mk-c-orange)"},
-    {nome:"Non verificabili",colore:"var(--mk-c-gray)"}
-  ].map((g) => ((__mk(), {nome:g.nome,colore:g.colore,n:esiti.filter((e) => (__mk(), e === g.nome)).length})));
-  const entro = gruppi[0].n; const oltre = gruppi[1].n;
-  const pagate = entro+oltre;
-  const tasso = pagate ? entro/pagate : null;
-  const percento = new Intl.NumberFormat("it-IT",{style:"percent",maximumFractionDigits:1});
-  const euro = new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"});
-  const importo = Number(base);
-  const valido = base.trim() !== "" && isFinite(importo) && importo >= 0;
-  const senzaFattura = date.rows.filter((x) => (__mk(), !fatture.some((f) => (__mk(), f[da] && f[da] === x[a])))).length;
-  return <div className="grid gap-4"><Card title="Fatture e termine di 30 giorni"><div className="grid gap-4"><p>Collegamento tramite Atto collegato. Giorni di calendario dal ricevimento all’effettivo pagamento, senza ponderazione per importo. Il trentesimo giorno è incluso nel termine.</p><Field label="Fatture nel perimetro">{fatture.length}</Field>{gruppi.map((g) => (__mk(), <div key={g.nome} className="grid gap-1"><div className="flex flex-wrap justify-between gap-2"><strong>{g.nome}</strong><span>{g.n} · {fatture.length ? percento.format(g.n/fatture.length) : "—"}</span></div><div className="h-4 rounded bg-(--mk-subtle)"><div className="h-4 rounded" style={{width:(fatture.length ? g.n/fatture.length*100 : 0)+"%",backgroundColor:g.colore}} /></div></div>))}<p className="text-sm text-(--mk-muted)">Percentuali sul totale delle fatture. Le righe senza una fattura collegata ({senzaFattura}) non sono conteggiate come fatture. Abbinamenti multipli, date mancanti dei pagamenti presenti e intervalli negativi sono non verificabili. Una data pagamento assente identifica una fattura non ancora pagata.</p><Field label="Indicatore di rispetto del termine"><Badge tone={tasso === null ? "neutral" : oltre ? "danger" : "primary"}>{tasso === null ? "Non calcolabile" : percento.format(tasso)}</Badge><p>{entro} pagamenti entro termine su {pagate} pagamenti verificabili. Fatture non pagate e non verificabili escluse dal denominatore.</p></Field></div></Card><Card title="Simulazione illustrativa della quota del 30%"><div className="grid gap-3"><p>Scenario ipotetico, non calcolo retributivo ufficiale né attestazione normativa. Si assume, solo per la dimostrazione, che la quota maturi proporzionalmente alla percentuale di pagamenti puntuali. Non viene determinato il diritto alla retribuzione.</p><TextInput label="Retribuzione di risultato teorica di esempio (€)" type="number" value={base} onChange={setBase}/>{!valido && <p className="text-(--mk-danger)">Indicare un importo non negativo.</p>}{valido && <><Field label="Quota teorica collegata al parametro (30%)">{euro.format(importo*0.3)}</Field><Field label="Quota simulata: importo × 30% × indicatore">{tasso === null ? "Non calcolabile senza pagamenti verificabili" : euro.format(importo*0.3*tasso)}</Field><Field label="Incidenza simulata sulla base teorica">{tasso === null ? "—" : percento.format(0.3*tasso)}</Field></>}<p className="text-sm text-(--mk-muted)">Scenario aggregato: nei dati non è presente l’attribuzione delle fatture ai singoli responsabili. Il restante 70% non viene valutato. Criteri effettivi, esclusioni e regole di valutazione devono essere definiti e verificati separatamente. Dati inventati; modifiche solo in memoria.</p></div></Card></div>;
+    {nome:"Entro 30 giorni", colore:"var(--mk-c-green)", sfondo:"var(--mk-c-green-soft)"},
+    {nome:"Oltre 30 giorni", colore:"var(--mk-c-red)", sfondo:"var(--mk-c-red-soft)"},
+    {nome:"Non verificabili", colore:"var(--mk-c-gray)", sfondo:"var(--mk-c-gray-soft)"}
+  ];
+  const verificabili = risultati.filter((x) => (__mk(), x.giorni !== null)).length;
+  const entro = risultati.filter((x) => (__mk(), x.esito === "Entro 30 giorni")).length;
+  const percento = new Intl.NumberFormat("it-IT",{style:"percent",maximumFractionDigits:0});
+  const senzaAtto = docs.rows.filter((x) => (__mk(), !x[da].trim())).length + date.rows.filter((x) => (__mk(), !x[a].trim())).length;
+  return <Card title="Pagamenti: termine di 30 giorni"><div className="grid gap-3"><div className="grid gap-3 sm:grid-cols-3">{gruppi.map((g) => (__mk(), <div key={g.nome} className="rounded-lg p-4" style={{backgroundColor:g.sfondo,color:g.colore}}><p className="text-3xl font-bold">{risultati.filter((x) => (__mk(), x.esito === g.nome)).length}</p><strong>{g.nome}</strong><div><Button variant="link" onClick={() => (__mk(), setGruppo(g.nome))}>Mostra casi</Button></div></div>))}</div><p><strong>{atti.length} pratiche</strong> · Puntualità: {verificabili ? percento.format(entro/verificabili) : "non calcolabile"} sui {verificabili} casi con intervallo calcolabile.</p><p className="text-sm text-(--mk-muted)">Giorni di calendario dal ricevimento della fattura al pagamento effettivo; 30° giorno incluso. Date mancanti, intervalli negativi e fatture assenti o multiple non sono conteggiati come puntuali né come fuori termine. Il mandato non prova il pagamento. La completezza contabile è verificata separatamente.</p>{senzaAtto > 0 && <p className="text-(--mk-danger)">{senzaAtto} righe senza riferimento: non attribuibili a una pratica.</p>}<Button variant="secondary" onClick={() => (__mk(), navigate("documenti-contabili"))}>Apri controllo della catena contabile</Button>{gruppo && <Dialog title={gruppo} onClose={() => (__mk(), setGruppo(""))} footer={<Button onClick={() => (__mk(), setGruppo(""))}>Chiudi</Button>}><div className="grid gap-3">{risultati.filter((x) => (__mk(), x.esito === gruppo)).map((x) => (__mk(), <div key={x.atto} className="border-b border-(--mk-divider) pb-2"><strong>{x.atto}</strong><p>{x.giorni === null ? x.motivo : x.giorni + " giorni" + (x.giorni > 30 ? " · " + (x.giorni-30) + " oltre il termine" : "")}</p>{x.indice >= 0 && <Button variant="link" onClick={() => (__mk(), openDetail("date-procedimento",x.indice))}>Apri date</Button>}</div>))}{!risultati.some((x) => (__mk(), x.esito === gruppo)) && <p>Nessun caso.</p>}</div></Dialog>}</div></Card>;
 }
